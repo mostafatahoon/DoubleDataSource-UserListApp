@@ -22,30 +22,22 @@ class RepositoryImpl @Inject constructor (
 
 ): UserRepository {
     override fun getUsers(): Flow<List<User>> = flow {
-     //ب send الداتا علشان اعملها collect في ال viewmodel
-    emitAll(
-        dao.getUsers().map { entities ->
-            entities.map { mapper.fromEntityToDomain(it) }
-        }
-
-
-    )
-        if (networkHelper.isNetworkConnected()){
+        // 1. Kick off API fetch in background first
+        if (networkHelper.isNetworkConnected()) {
             try {
-
-
-                //لو عندو نت
-                val userFromApi = apiService.getUsers()
-                //فضي قبل تجيب الداتا من ال api
+                val usersFromApi = apiService.getUsers()
                 dao.clearUsers()
-                //حول من api ل room entity
-                dao.insertUsers(userFromApi.users.map { mapper.fromDtoToEntity(it) })
-            }catch (e: Exception){
-             // مش محتاج handle كده كده الداتا معروضه من room
+                dao.insertUsers(usersFromApi.users.map { mapper.fromDtoToEntity(it) })
+            } catch (e: Exception) {
+                // Room data still shown as fallback
             }
-
         }
 
-
+        // 2. Now emit Room's live flow (which already has fresh data if API succeeded)
+        emitAll(
+            dao.getUsers().map { entities ->
+                entities.map { mapper.fromEntityToDomain(it) }
+            }
+        )
     }
-}
+    }
