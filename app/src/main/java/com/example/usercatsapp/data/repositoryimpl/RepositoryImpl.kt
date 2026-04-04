@@ -1,6 +1,7 @@
 package com.example.usercatsapp.data.repositoryimpl
 
 
+import android.util.Log
 import com.example.usercatsapp.data.datasource.local.dao.UserDao
 import com.example.usercatsapp.data.datasource.remote.ApiService
 import com.example.usercatsapp.data.mapper.UserMapper
@@ -22,20 +23,24 @@ class RepositoryImpl @Inject constructor (
 
 ): UserRepository {
     override fun getUsers(): Flow<List<User>> = flow {
-        // 1. Kick off API fetch in background first
+
         if (networkHelper.isNetworkConnected()) {
             try {
                 val usersFromApi = apiService.getUsers()
+                Log.d("REPO", "got ${usersFromApi.users.size} users from API")
                 dao.clearUsers()
                 dao.insertUsers(usersFromApi.users.map { mapper.fromDtoToEntity(it) })
+                Log.d("REPO", "Room updated with API data")
             } catch (e: Exception) {
-                // Room data still shown as fallback
+                 //مش محتاج اهندل حاجه علشان كده كده هعرض room
             }
         }
 
-        // 2. Now emit Room's live flow (which already has fresh data if API succeeded)
+
         emitAll(
             dao.getUsers().map { entities ->
+                Log.d("REPO", "Room emitting ${entities.size} users")
+
                 entities.map { mapper.fromEntityToDomain(it) }
             }
         )
