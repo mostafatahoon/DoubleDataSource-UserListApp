@@ -1,9 +1,10 @@
 plugins {
     alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.android)        // ← no version here either
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.hilt)
     alias(libs.plugins.ksp)
-    kotlin("plugin.serialization")
+    alias(libs.plugins.kotlin.serialization)  // ← move to catalog too
 }
 
 android {
@@ -34,19 +35,16 @@ android {
         targetCompatibility = JavaVersion.VERSION_11
     }
 
-    // ❌ REMOVED: kotlinOptions { jvmTarget = "11" } — not available in AGP 9
+    kotlinOptions {          // ✅ correct for AGP 8.x
+        jvmTarget = "11"
+    }
 
     buildFeatures {
         compose = true
     }
 }
 
-// ✅ AGP 9 way to set JVM target
-kotlin {
-    compilerOptions {
-        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11)
-    }
-}
+
 
 dependencies {
 

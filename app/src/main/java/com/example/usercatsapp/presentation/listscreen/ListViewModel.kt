@@ -22,7 +22,7 @@ class ListViewModel @Inject constructor(
     val uiState: StateFlow<ListUiState> = _uiState.asStateFlow()
 
     init {
-        refresh()
+
         loadUsers()
 
     }
