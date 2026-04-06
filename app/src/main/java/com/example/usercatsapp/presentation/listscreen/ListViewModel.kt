@@ -1,10 +1,10 @@
 package com.example.usercatsapp.presentation.listscreen
 
-import android.widget.Toast
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.usercatsapp.domain.model.User
 import com.example.usercatsapp.domain.usecase.GetUsersUseCase
+import com.example.usercatsapp.domain.usecase.SendDataUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -12,19 +12,18 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+
 @HiltViewModel
 class ListViewModel @Inject constructor(
-    private val getUsersUseCase: GetUsersUseCase
+    private val getUsersUseCase: GetUsersUseCase,
+    private val sendDataUseCase: SendDataUseCase
 ) : ViewModel() {
-
 
     private val _uiState = MutableStateFlow<ListUiState>(ListUiState.Loading)
     val uiState: StateFlow<ListUiState> = _uiState.asStateFlow()
 
     init {
-
         loadUsers()
-
     }
 
     private fun loadUsers() {
@@ -34,7 +33,6 @@ class ListViewModel @Inject constructor(
                 .collect { users ->
                     _uiState.value = if (users.isEmpty()) {
                         ListUiState.Empty
-
                     } else {
                         ListUiState.Success(users)
                     }
@@ -42,11 +40,17 @@ class ListViewModel @Inject constructor(
         }
     }
 
-    fun refresh() {
-        loadUsers()
+    fun sendDataToN8n(data: Map<String, String>) {
+        viewModelScope.launch {
+            val result = sendDataUseCase(data)
+            result.onSuccess {
+                // Handle success (e.g., update UI state or show message)
+            }.onFailure {
+                // Handle failure
+            }
+        }
     }
 }
-
 
 sealed class ListUiState {
     object Loading : ListUiState()

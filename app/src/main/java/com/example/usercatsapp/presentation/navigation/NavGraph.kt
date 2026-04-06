@@ -9,19 +9,18 @@ import com.example.usercatsapp.presentation.listscreen.ListScreen
 import com.example.usercatsapp.presentation.loginscreen.LoginScreen
 
 @Composable
-fun NavGraph( navController: NavHostController) {
+fun NavGraph(navController: NavHostController) {
     NavHost(
         navController = navController,
         startDestination = LoginRoute
     ) {
         composable<LoginRoute> {
             LoginScreen(
-                onLoginClick = { username ->
+                onLoginSuccess = { username ->
                     navController.navigate(ListRoute(username))
                 }
             )
         }
-
 
         composable<ListRoute> { backStackEntry ->
             val args = backStackEntry.toRoute<ListRoute>()
@@ -29,4 +28,3 @@ fun NavGraph( navController: NavHostController) {
         }
     }
 }
-

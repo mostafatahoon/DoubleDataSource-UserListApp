@@ -8,16 +8,22 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
-
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
 
 
 @Composable
+
 fun LoginScreen(
-    onLoginClick: (String) -> Unit
+    onLoginSuccess: (String) -> Unit,
+    viewModel: LoginViewModel = hiltViewModel()
 ) {
 
-    var username by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
+    val state = viewModel.uiState
+
+    if (state.isLoggedIn) {
+        onLoginSuccess(state.username)
+    }
 
     Column(
         modifier = Modifier
@@ -26,46 +32,41 @@ fun LoginScreen(
         verticalArrangement = Arrangement.Center
     ) {
 
-        Text(
-            text = "Fake Login",
-            style = MaterialTheme.typography.headlineMedium
-        )
+        Text("Fake Login")
 
         Spacer(modifier = Modifier.height(32.dp))
 
-        // Username field
         OutlinedTextField(
-            value = username,
-            onValueChange = { username = it },
-            label = { Text("Username") },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth()
+            value = state.username,
+            onValueChange = viewModel::onUsernameChange,
+            label = { Text("Username") }
         )
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Password field
         OutlinedTextField(
-            value = password,
-            onValueChange = { password = it },
+            value = state.password,
+            onValueChange = viewModel::onPasswordChange,
             label = { Text("Password") },
-            singleLine = true,
-            visualTransformation = PasswordVisualTransformation(),
-            modifier = Modifier.fillMaxWidth()
+            visualTransformation = PasswordVisualTransformation()
         )
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        // Login button
         Button(
-            onClick = {
-                if (username.isNotBlank() && password.isNotBlank()) {
-                    onLoginClick(username) // fake login → just pass username
-                }
-            },
-            modifier = Modifier.fillMaxWidth()
+            onClick = { viewModel.login() },
+            modifier = Modifier.fillMaxWidth(),
+            enabled = !state.isLoading
         ) {
-            Text("Login")
+            if (state.isLoading) {
+                CircularProgressIndicator()
+            } else {
+                Text("Login")
+            }
+        }
+
+        state.error?.let {
+            Text(it, color = MaterialTheme.colorScheme.error)
         }
     }
 }

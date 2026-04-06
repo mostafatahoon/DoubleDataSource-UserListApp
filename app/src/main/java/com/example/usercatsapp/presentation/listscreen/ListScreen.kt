@@ -1,5 +1,6 @@
 package com.example.usercatsapp.presentation.listscreen
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -31,7 +32,6 @@ fun ListScreen(
             .fillMaxSize()
             .padding(16.dp)
     ) {
-
         Text(
             text = "Welcome $username",
             style = MaterialTheme.typography.headlineSmall,
@@ -39,23 +39,26 @@ fun ListScreen(
         )
 
         when (val state = uiState) {
-
             is ListUiState.Loading -> {
                 CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally))
             }
-
             is ListUiState.Empty -> {
                 Text("No users found.")
             }
-
             is ListUiState.Error -> {
                 Text("Something went wrong.")
             }
-
             is ListUiState.Success -> {
                 LazyColumn {
                     items(state.users) { user ->
-                        UserItem(user)
+                        UserItem(user) {
+                            viewModel.sendDataToN8n(
+                                mapOf(
+                                    "firstName" to it.firstName,
+                                    "sentBy" to username
+                                )
+                            )
+                        }
                     }
                 }
             }
@@ -64,11 +67,12 @@ fun ListScreen(
 }
 
 @Composable
-fun UserItem(user: User) {
+fun UserItem(user: User, onClick: (User) -> Unit) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 4.dp)
+            .clickable { onClick(user) }
     ) {
         Text(
             text = user.firstName,
